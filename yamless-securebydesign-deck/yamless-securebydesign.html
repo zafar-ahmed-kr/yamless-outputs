@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>YAMLess — Secure by Design</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#1a1a2e;color:#1a1a1a}
+
+/* ── Slide shell ── */
+.slide{
+  width:1333px;height:750px;position:relative;overflow:hidden;
+  page-break-after:always;break-after:page;
+  display:flex;flex-direction:column;
+}
+
+/* ── Colour tokens ── */
+:root{
+  --navy:#0D1B3E;--blue:#005FA3;--teal:#009688;
+  --amber:#F5A623;--red:#C62828;--white:#fff;
+  --light:#F4F6F9;--gray:#444;--rule:#CCD6E8;
+}
+
+/* ── Shared layout helpers ── */
+.header{
+  background:var(--navy);color:var(--white);
+  padding:14px 36px 10px 28px;
+  border-left:7px solid var(--teal);
+  flex-shrink:0;
+}
+.header h1{font-size:28px;font-weight:700;line-height:1.1}
+.header p{font-size:13px;color:#A8C4E2;margin-top:4px}
+.body{flex:1;background:var(--light);padding:16px 22px 8px;overflow:hidden}
+.footer{font-size:9px;color:#999;text-align:center;padding:4px 0;background:var(--light)}
+
+/* ── Title slide ── */
+.slide-title{background:var(--navy);justify-content:center}
+.slide-title .accent-bar{position:absolute;left:0;top:0;width:22px;height:100%;background:var(--teal)}
+.slide-title .content{padding-left:52px}
+.slide-title h1{font-size:64px;font-weight:800;color:var(--white);line-height:1}
+.slide-title .sub{font-size:22px;color:#A8C4E2;margin-top:12px}
+.slide-title .org{font-size:14px;color:#88AACC;margin-top:28px}
+.slide-title .date{font-size:13px;color:#668899;margin-top:6px}
+.slide-title .tagline{position:absolute;bottom:0;left:0;right:0;background:#07112A;padding:12px 52px;font-size:13px;color:var(--teal);text-align:center}
+.slide-title .rule{width:calc(100% - 52px);height:2px;background:var(--blue);margin:18px 0}
+
+/* ── Two-col layout ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.col-box{background:var(--white);border:1px solid var(--rule);border-radius:4px;padding:0;overflow:hidden}
+.col-box .col-head{padding:8px 14px;font-size:13px;font-weight:700;color:var(--white)}
+.col-box ul{list-style:none;padding:12px 14px;font-size:12.5px;color:var(--gray)}
+.col-box ul li{padding:5px 0;border-bottom:1px solid var(--rule)}
+.col-box ul li:last-child{border:none}
+.col-box ul li::before{margin-right:7px;font-weight:700}
+.col-box ul li.bad::before{content:"✗";color:var(--red)}
+.col-box ul li.good::before{content:"✓";color:#2E7D32}
+
+/* ── Pipeline ── */
+.pipeline{display:flex;align-items:stretch;gap:0;margin-top:12px}
+.stage{flex:1;padding:10px 8px;text-align:center;position:relative}
+.stage .num{font-size:10px;font-weight:700;color:#FFFE99;display:block}
+.stage .name{font-size:11.5px;font-weight:700;color:var(--white);margin:4px 0;line-height:1.2}
+.stage .desc{font-size:9.5px;color:#DDEEFF;line-height:1.3}
+.stage-arrow{display:flex;align-items:center;color:var(--blue);font-size:18px;padding:0 2px}
+.cmd-box{background:var(--navy);border-radius:4px;padding:14px 20px;margin-top:12px;text-align:center;font-family:monospace;font-size:16px;color:var(--teal);letter-spacing:.3px}
+.output-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.out-box{background:var(--white);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.out-box .ob-head{background:var(--blue);color:var(--white);font-size:11px;font-weight:700;padding:5px 10px}
+.out-box p{padding:8px 10px;font-size:11px;color:var(--gray);line-height:1.4}
+
+/* ── Trust boundary ── */
+.trust-quote{background:var(--navy);color:var(--white);border-radius:4px;padding:14px 24px;font-size:15px;font-weight:700;line-height:1.5;text-align:center;margin-bottom:12px}
+.zone-grid{display:grid;grid-template-columns:1fr 48px 1fr;gap:0;height:calc(100% - 80px)}
+.zone{border-radius:4px;overflow:hidden;border:1px solid var(--rule)}
+.zone-head{padding:8px 14px;font-size:12.5px;font-weight:700;color:var(--white)}
+.zone ul{list-style:none;padding:10px 14px;font-size:12px;color:var(--gray)}
+.zone ul li{padding:5px 0;border-bottom:1px solid var(--rule)}
+.zone ul li:last-child{border:none}
+.zone-arrow{display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--blue)}
+
+/* ── Table ── */
+.tbl{width:100%;border-collapse:collapse;font-size:11px}
+.tbl th{background:var(--navy);color:var(--white);padding:7px 10px;text-align:left}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+.tbl tr:nth-child(even) td{background:var(--white)}
+.tbl tr:nth-child(odd) td{background:var(--light)}
+.tbl .cap{color:var(--blue);font-weight:700}
+.badge{display:inline-block;border-radius:3px;padding:2px 7px;font-size:10px;font-weight:700;color:var(--white)}
+.badge-high{background:var(--red)}
+.badge-med{background:var(--amber);color:var(--navy)}
+
+/* ── Four areas ── */
+.four-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:100%}
+.area-box{border-radius:4px;overflow:hidden;border:1px solid var(--rule)}
+.area-head{padding:8px 14px;font-size:14px;font-weight:700;color:var(--white)}
+.area-body{background:var(--white);padding:8px 14px}
+.area-body ul{list-style:none;font-size:11.5px;color:var(--gray)}
+.area-body ul li{padding:4px 0;border-bottom:1px solid var(--rule)}
+.area-body ul li:last-child{border:none}
+.area-body ul li::before{content:"▸ ";color:var(--blue)}
+
+/* ── Roadmap ── */
+.phase-row{display:grid;grid-template-columns:180px 1fr;gap:0;border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.phase-label{padding:14px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.phase-label .pl-num{font-size:22px;font-weight:800;color:var(--white)}
+.phase-label .pl-title{font-size:10px;color:rgba(255,255,255,.75);margin-top:4px;line-height:1.3}
+.phase-content{background:var(--white);padding:10px 16px}
+.phase-content ul{list-style:none;font-size:12px;color:var(--gray)}
+.phase-content ul li{padding:4px 0;border-bottom:1px solid var(--rule)}
+.phase-content ul li:last-child{border:none}
+.phase-content ul li::before{content:"▸ ";color:var(--blue)}
+
+/* ── Agentic ── */
+.flow{display:flex;align-items:center;gap:4px;margin:16px 0 10px}
+.flow-box{flex:1;border-radius:4px;text-align:center;padding:14px 8px}
+.flow-box .fb-title{font-size:13px;font-weight:700;color:var(--white);line-height:1.2}
+.flow-box .fb-sub{font-size:10px;color:#DDEEFF;margin-top:6px;line-height:1.3}
+.flow-arrow{font-size:22px;color:var(--blue);flex-shrink:0;padding:0 2px}
+.flow-annotation{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.ann{padding:5px 12px;border-radius:3px;font-size:11px;font-weight:700}
+.insight-box{background:var(--navy);color:var(--white);border-radius:4px;padding:14px 18px;font-size:13px;line-height:1.6}
+
+/* ── Summary ── */
+.sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;height:100%}
+.sum-col{border-radius:4px;overflow:hidden;border:1px solid var(--rule)}
+.sum-head{padding:8px 14px;font-size:13px;font-weight:700;color:var(--white)}
+.sum-body{background:var(--white);padding:10px 14px;font-size:11.5px;color:var(--gray)}
+.sum-body ul{list-style:none}
+.sum-body ul li{padding:5px 0;border-bottom:1px solid var(--rule)}
+.sum-body ul li:last-child{border:none}
+.sum-body ul li::before{content:"▸ ";font-weight:700}
+
+/* ── Closing ── */
+.slide-closing{background:var(--navy);justify-content:center;align-items:center;text-align:center}
+.slide-closing .accent-bar{position:absolute;left:0;top:0;width:22px;height:100%;background:var(--teal)}
+.slide-closing .quote{font-size:34px;font-weight:800;color:var(--white);line-height:1.25;padding:0 80px}
+.slide-closing .sub{font-size:18px;color:var(--teal);margin-top:20px}
+.slide-closing .link{font-size:14px;color:#88AACC;margin-top:14px}
+.slide-closing .bottom{position:absolute;bottom:0;left:0;right:0;background:#07112A;padding:12px;font-size:14px;color:var(--teal);text-align:center}
+
+@media print{
+  html,body{background:var(--navy)}
+  .slide{page-break-after:always;break-after:page}
+  .slide:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ── 1. TITLE ── -->
+<div class="slide slide-title">
+  <div class="accent-bar"></div>
+  <div class="content" style="padding:60px 52px 0">
+    <div style="font-size:11px;font-weight:700;color:var(--teal);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px">Infrastructure Security · Secure by Design</div>
+    <h1>YAMLess</h1>
+    <div class="sub">Secure by Design · Policy-Driven Infrastructure from Code</div>
+    <div class="rule"></div>
+    <div class="org">Corporate Information Security &amp; Secure by Design Working Group</div>
+    <div class="date">November 2026</div>
+  </div>
+  <div class="tagline">
+    Infrastructure security enforced at generation time — before Terraform plan, before code review, before CI/CD.
+  </div>
+</div>
+
+<!-- ── 2. PROBLEM ── -->
+<div class="slide">
+  <div class="header">
+    <h1>The Problem</h1>
+    <p>Security is left to developers who are not security experts</p>
+  </div>
+  <div class="body">
+    <div class="two-col" style="height:100%">
+      <div class="col-box">
+        <div class="col-head" style="background:var(--red)">Today's Reality</div>
+        <ul>
+          <li class="bad">Developer writes Terraform — chooses whether to use Workload Identity</li>
+          <li class="bad">Developer decides whether secrets go in env vars or Key Vault</li>
+          <li class="bad">NetworkPolicy is optional — frequently skipped</li>
+          <li class="bad">checkov runs in CI/CD — after the config is already wrong</li>
+          <li class="bad">Security review happens at PR time — expensive to fix</li>
+          <li class="bad">Every team re-invents the same insecure IaC patterns</li>
+        </ul>
+      </div>
+      <div class="col-box">
+        <div class="col-head" style="background:var(--teal)">The YAMLess Opportunity</div>
+        <ul>
+          <li class="good">Security controls generated automatically — developer never chooses</li>
+          <li class="good">Policy defined centrally, applied universally via golden profiles</li>
+          <li class="good">Security gate fires at generation time — before terraform plan</li>
+          <li class="good">LLM scope is bounded — cannot touch security modules</li>
+          <li class="good">Every workload gets the same hardened baseline</li>
+          <li class="good">Audit evidence produced at generation time</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">YAMLess — Secure by Design · Corporate InfoSec Presentation · 2 / 10</div>
+</div>
+
+<!-- ── 3. WHAT IS YAMLESS ── -->
+<div class="slide">
+  <div class="header">
+    <h1>What is YAMLess?</h1>
+    <p>Infrastructure from Code — zero configuration required from the developer</p>
+  </div>
+  <div class="body">
+    <div class="pipeline">
+      <div class="stage" style="background:var(--blue)"><span class="num">Stage 1</span><div class="name">Static Analyzer</div><div class="desc">Reads Dockerfile, pom.xml, Helm values, source code</div></div>
+      <div class="stage-arrow">▶</div>
+      <div class="stage" style="background:var(--blue)"><span class="num">Stage 2</span><div class="name">Runtime Enricher</div><div class="desc">Spring Boot, JMX, Cloud Config detection</div></div>
+      <div class="stage-arrow">▶</div>
+      <div class="stage" style="background:var(--amber)"><span class="num">Stage 3</span><div class="name">Migration Risk</div><div class="desc">Protocol gap warnings (AMQP, MongoDB, Auth)</div></div>
+      <div class="stage-arrow">▶</div>
+      <div class="stage" style="background:#557ABB"><span class="num">Stage 4</span><div class="name">LLM Gap-Filler</div><div class="desc">Structured tool use only — no free-form generation</div></div>
+      <div class="stage-arrow">▶</div>
+      <div class="stage" style="background:var(--teal)"><span class="num">Stage 5</span><div class="name">Golden Resolver</div><div class="desc">Per-env sizing, cost estimate, governance gates</div></div>
+      <div class="stage-arrow">▶</div>
+      <div class="stage" style="background:var(--teal)"><span class="num">Stage 6</span><div class="name">Renderer</div><div class="desc">Jinja2 → Terraform workspace + K8s manifests</div></div>
+      <div class="stage-arrow">▶</div>
+      <div class="stage" style="background:#2E7D32"><span class="num">Stage 7</span><div class="name">Validator</div><div class="desc">checkov policy-as-code — hard gate before output</div></div>
+    </div>
+    <div class="cmd-box">yamless generate /path/to/repo &nbsp;&nbsp;--target aks &nbsp;&nbsp;--out-dir ./infra</div>
+    <div class="output-grid">
+      <div class="out-box"><div class="ob-head">38 Terraform files</div><p>AKS cluster, Key Vault, Redis, Service Bus, Storage, VNet — static hardened modules</p></div>
+      <div class="out-box"><div class="ob-head">8 K8s manifests</div><p>Deployment, Service, Ingress, HPA, NetworkPolicy, SecretProviderClass</p></div>
+      <div class="out-box"><div class="ob-head">Cost estimate</div><p>Per-environment breakdown Dev / Staging / Production with SKU breakdown</p></div>
+      <div class="out-box"><div class="ob-head">Risk warnings</div><p>Protocol gaps, auth migration risks, secret count anomalies — before deployment</p></div>
+    </div>
+  </div>
+  <div class="footer">YAMLess — Secure by Design · Corporate InfoSec Presentation · 3 / 10</div>
+</div>
+
+<!-- ── 4. TRUST BOUNDARY ── -->
+<div class="slide">
+  <div class="header">
+    <h1>The Core Security Principle</h1>
+    <p>The LLM cannot touch security controls — by architecture, not by policy</p>
+  </div>
+  <div class="body">
+    <div class="trust-quote">
+      "The LLM is scoped to gap-filling detected profile fields. &nbsp;It cannot write, modify, or override<br>Terraform modules, checkov policies, or golden profiles."
+    </div>
+    <div class="zone-grid">
+      <div class="zone">
+        <div class="zone-head" style="background:var(--amber);color:var(--navy)">LLM Zone &nbsp;— profile gap-filling only</div>
+        <ul>
+          <li>Reads source files and fills profile fields (port, DB type, secrets list)</li>
+          <li>Output is a structured JSON patch — no Terraform, no YAML</li>
+          <li>Runs only when static analysis confidence is low or medium</li>
+          <li>Bounded by tool schema — no free-form text generation path</li>
+        </ul>
+      </div>
+      <div class="zone-arrow">⟶</div>
+      <div class="zone">
+        <div class="zone-head" style="background:#2E7D32">Security Zone &nbsp;— static, LLM-invisible</div>
+        <ul>
+          <li>Terraform modules: static files, version-controlled, LLM cannot see or modify</li>
+          <li>Golden profiles: centrally governed sizing tiers and security controls</li>
+          <li>checkov rules: enforced as a hard gate — generate fails on violation</li>
+          <li>Workload Identity, Key Vault, NetworkPolicy always emitted regardless of LLM output</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">YAMLess — Secure by Design · Corporate InfoSec Presentation · 4 / 10</div>
+</div>
+
+<!-- ── 5. CURRENT SECURITY ── -->
+<div class="slide">
+  <div class="header">
+    <h1>Current Security Capabilities</h1>
+    <p>What YAMLess already delivers — without developer configuration</p>
+  </div>
+  <div class="body">
+    <table class="tbl">
+      <thead><tr><th style="width:22%">Capability</th><th style="width:38%">What it generates</th><th>Security outcome</th></tr></thead>
+      <tbody>
+        <tr><td class="cap">Zero-trust Workload Identity</td><td>UAMI + K8s ServiceAccount with Workload Identity annotation</td><td>No service principal secrets or static credentials anywhere in the workspace</td></tr>
+        <tr><td class="cap">Key Vault secret routing</td><td>All detected secrets routed through Key Vault + CSI Secret Provider Class</td><td>No secrets in environment variables or K8s Secret manifests</td></tr>
+        <tr><td class="cap">Network micro-segmentation</td><td>K8s NetworkPolicy emitted for every workload</td><td>Deny-by-default ingress/egress with explicit allow rules per workload</td></tr>
+        <tr><td class="cap">Policy-as-code enforcement</td><td>checkov runs as a hard gate before any output is written</td><td>Generate command fails on policy violation — security gate fires before terraform plan</td></tr>
+        <tr><td class="cap">Governance layer</td><td>governance.tf + golden profiles enforce encryption, SKU tiers, audit logging</td><td>Central policy — teams cannot override per-workload without changing versioned policy files</td></tr>
+        <tr><td class="cap">Migration risk intelligence</td><td>Static evaluator flags protocol gaps before deployment</td><td>AMQP 0-9-1/1.0, MongoDB, Spring Cloud Config, auth protocol differences surfaced at generation time</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footer">YAMLess — Secure by Design · Corporate InfoSec Presentation · 5 / 10</div>
+</div>
+
+<!-- ── 6. FOUR AREAS ── -->
+<div class="slide">
+  <div class="header">
+    <h1>YAMLess Across Your Four Focus Areas</h1>
+  </div>
+  <div class="body">
+    <div class="four-grid">
+      <div class="area-box">
+        <div class="area-head" style="background:var(--blue)">Secure Design</div>
+        <div class="area-body"><ul>
+          <li>Security controls are outputs, not developer decisions</li>
+          <li>Workload Identity, Key Vault, NetworkPolicy always emitted</li>
+          <li>Developer cannot opt out without forking the tool</li>
+          <li>Identical hardened baseline across every workload and team</li>
+        </ul></div>
+      </div>
+      <div class="area-box">
+        <div class="area-head" style="background:var(--teal)">DevSecOps</div>
+        <div class="area-body"><ul>
+          <li>checkov gate fires at generation time — shift-left of CI/CD</li>
+          <li>MCP server (roadmap) brings the gate directly into the IDE</li>
+          <li>Security validated before terraform plan is ever run</li>
+          <li>Fail fast: blocked at the tool, not at the pipeline gate</li>
+        </ul></div>
+      </div>
+      <div class="area-box">
+        <div class="area-head" style="background:#6A1A7A">Policy-Driven Governance</div>
+        <div class="area-body"><ul>
+          <li>Golden profiles = central policy: SKU tiers, encryption, logging requirements</li>
+          <li>governance.tf enforces tagging, audit controls, compliance gates</li>
+          <li>Per-environment policy: dev vs staging vs production guardrails</li>
+          <li>Version-controlled policy — reviewable, auditable, diff-able by security team</li>
+        </ul></div>
+      </div>
+      <div class="area-box">
+        <div class="area-head" style="background:#1A5A3A">Agentic Security Automation</div>
+        <div class="area-body"><ul>
+          <li>Foundation is correct: pipeline produces validated IaC from code analysis</li>
+          <li>MCP exposure enables agent-driven infra generation in IDE/CI</li>
+          <li>Roadmap: Defender for Cloud integration → drift detection</li>
+          <li>Vision: detect drift → auto-open remediation PR autonomously</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">YAMLess — Secure by Design · Corporate InfoSec Presentation · 6 / 10</div>
+</div>
+
+<!-- ── 7. GAPS ── -->
+<div class="slide">
+  <div class="header">
+    <h1>Honest Gap Assessment</h1>
+    <p>What is missing for a full DevSecOps program — and why it matters</p>
+  </div>
+  <div class="body">
+    <table class="tbl">
+      <thead><tr><th style="width:22%">Gap</th><th style="width:60%">Impact</th><th style="width:10%">Priority</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="cap">Dependency CVE Scanning</td>
+          <td>pom.xml / package.json are read to infer dependencies but not scanned with grype or trivy. A repo with a known CVE passes through with no warning.</td>
+          <td><span class="badge badge-high">High</span></td>
+        </tr>
+        <tr>
+          <td class="cap">Threat Model Output</td>
+          <td>YAMLess knows the full application topology — ingress, storage, queue, cache, secrets, network. It has everything needed to auto-generate a STRIDE threat model but does not today.</td>
+          <td><span class="badge badge-high">High</span></td>
+        </tr>
+        <tr>
+          <td class="cap">Compliance Control Mapping</td>
+          <td>Generated Terraform is not annotated with PCI-DSS / SOC2 / NIST 800-53 control IDs. Security reviewers have no fast path to verify which controls are satisfied.</td>
+          <td><span class="badge badge-med">Medium</span></td>
+        </tr>
+        <tr>
+          <td class="cap">Secret Scanning</td>
+          <td>Detects secret names from ENV and K8s references but does not scan source code for hardcoded credentials — truffleHog / gitleaks territory. Separate concern but security teams will ask.</td>
+          <td><span class="badge badge-med">Medium</span></td>
+        </tr>
+        <tr>
+          <td class="cap">Agentic Remediation Loop</td>
+          <td>Pipeline is one-directional: repo → IaC. No mechanism exists to query deployed state, compare to the YAMLess baseline, and auto-remediate drift.</td>
+          <td><span class="badge badge-med">Medium</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footer">YAMLess — Secure by Design · Corporate InfoSec Presentation · 7 / 10</div>
+</div>
+
+<!-- ── 8. ROADMAP ── -->
+<div class="slide">
+  <div class="header">
+    <h1>Security Enhancement Roadmap</h1>
+    <p>Three phases to close the gaps — the pipeline foundation is already in place</p>
+  </div>
+  <div class="body" style="padding-top:12px">
+    <div class="phase-row">
+      <div class="phase-label" style="background:var(--blue)">
+        <div class="pl-num">A</div>
+        <div class="pl-title">Detection Fidelity<br>v1.1 / v1.2<br>Q1 2027</div>
+      </div>
+      <div class="phase-content"><ul>
+        <li>Dependency CVE scanning: run grype during Stage 1 — surface CVEs in profile and report output</li>
+        <li>Compliance mapper: annotate generated Terraform resources with PCI-DSS / SOC2 / NIST 800-53 control IDs</li>
+        <li>Migration risk table expansion: IBM MQ, Oracle, Kafka, SQL Server, Ping Identity → Entra External ID</li>
+        <li>Secret anomaly warning: flag when secret count is anomalously low for a Java Spring Boot application</li>
+      </ul></div>
+    </div>
+    <div class="phase-row">
+      <div class="phase-label" style="background:var(--teal)">
+        <div class="pl-num">B</div>
+        <div class="pl-title">Secure Architecture<br>Artifacts<br>v1.3 · Q2 2027</div>
+      </div>
+      <div class="phase-content"><ul>
+        <li>Threat model generator: STRIDE analysis from detected topology — emitted alongside every report</li>
+        <li>Security tier golden profiles: PCI-scoped vs non-PCI network zones, audit logging, key rotation policies</li>
+        <li>MCP server: expose analyze_repo + generate_infra as MCP tools for IDE-native security gate (Cursor, Claude Code, Kiro)</li>
+        <li>Secure design review artifact: per-workload risk summary consumable by security architects</li>
+      </ul></div>
+    </div>
+    <div class="phase-row" style="margin-bottom:0">
+      <div class="phase-label" style="background:#2E7D32">
+        <div class="pl-num">C</div>
+        <div class="pl-title">Agentic Remediation<br>Loop<br>v1.4+ · Q3 2027</div>
+      </div>
+      <div class="phase-content"><ul>
+        <li>yamless apply: Terraform wrapper — init → plan → apply with security confirmation prompt</li>
+        <li>Defender for Cloud integration: query deployed state, compare to YAMLess-generated baseline</li>
+        <li>Drift detection: identify resources that deviate from the generated golden baseline post-deployment</li>
+        <li>Auto-remediation: open PR with corrected Terraform when security drift is detected</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="footer">YAMLess — Secure by Design · Corporate InfoSec Presentation · 8 / 10</div>
+</div>
+
+<!-- ── 9. AGENTIC VISION ── -->
+<div class="slide">
+  <div class="header">
+    <h1>Agentic DevSecOps Vision</h1>
+    <p>YAMLess as the security reasoning layer for autonomous infrastructure agents</p>
+  </div>
+  <div class="body">
+    <div class="flow">
+      <div class="flow-box" style="background:var(--blue)"><div class="fb-title">Developer<br>commits code</div><div class="fb-sub">Trigger</div></div>
+      <div class="flow-arrow">▶</div>
+      <div class="flow-box" style="background:var(--teal)"><div class="fb-title">MCP Agent<br>calls YAMLess</div><div class="fb-sub">analyze_repo +<br>generate_infra</div></div>
+      <div class="flow-arrow">▶</div>
+      <div class="flow-box" style="background:#6A1A7A"><div class="fb-title">Security Gate<br>fires</div><div class="fb-sub">checkov + threat<br>model + CVE scan</div></div>
+      <div class="flow-arrow">▶</div>
+      <div class="flow-box" style="background:#2E7D32"><div class="fb-title">IaC applied<br>to Azure</div><div class="fb-sub">yamless apply<br>(Terraform wrapper)</div></div>
+      <div class="flow-arrow">▶</div>
+      <div class="flow-box" style="background:var(--red)"><div class="fb-title">Drift<br>Detection</div><div class="fb-sub">Defender for Cloud<br>→ auto-remediation PR</div></div>
+    </div>
+    <div class="flow-annotation">
+      <div class="ann" style="background:var(--teal);color:var(--white)">▲ Today: Stages 1–4 (generate) are complete and working</div>
+      <div class="ann" style="background:var(--amber);color:var(--navy)">▲ Roadmap Phases B–C: apply, drift detection, remediation loop</div>
+    </div>
+    <div class="insight-box">
+      <strong style="color:var(--teal)">Key insight:</strong> &nbsp;YAMLess is not an agent — it is the <em>security reasoning layer</em> that agents call.<br>
+      It knows the application topology, the target cloud, the security policy, and the compliance requirements.<br>
+      Any orchestrator — Claude Code, a custom security agent, or a CI runner — can call it via MCP and receive back<br>
+      a validated, hardened infrastructure workspace with no human IaC authoring required.
+    </div>
+  </div>
+  <div class="footer">YAMLess — Secure by Design · Corporate InfoSec Presentation · 9 / 10</div>
+</div>
+
+<!-- ── 10. SUMMARY ── -->
+<div class="slide">
+  <div class="header">
+    <h1>Summary &amp; Recommendation</h1>
+  </div>
+  <div class="body">
+    <div class="sum-grid" style="height:calc(100% - 8px)">
+      <div class="sum-col">
+        <div class="sum-head" style="background:var(--teal)">Strengths — Today</div>
+        <div class="sum-body"><ul>
+          <li>Security controls generated automatically — developer never chooses</li>
+          <li>LLM cannot modify security modules or policy gates — by architecture</li>
+          <li>checkov enforcement is a hard gate, not advisory</li>
+          <li>Workload Identity, Key Vault, NetworkPolicy always emitted</li>
+          <li>Central policy governance via versioned golden profiles</li>
+          <li>Migration risk intelligence before deployment</li>
+        </ul></div>
+      </div>
+      <div class="sum-col">
+        <div class="sum-head" style="background:var(--amber);color:var(--navy)">Gaps — Acknowledged</div>
+        <div class="sum-body"><ul>
+          <li>No dependency CVE scanning (grype / trivy)</li>
+          <li>No automated threat model output</li>
+          <li>No compliance control mapping (PCI / NIST / SOC2)</li>
+          <li>No source-code secret scanning</li>
+          <li>Agentic remediation loop not yet built</li>
+          <li>MCP server in roadmap, not yet shipped</li>
+        </ul></div>
+      </div>
+      <div class="sum-col">
+        <div class="sum-head" style="background:var(--blue)">Recommended Next Steps</div>
+        <div class="sum-body"><ul>
+          <li>Pilot: run YAMLess against 2–3 target repos; security team reviews generated IaC</li>
+          <li>Phase A: CVE scanning + compliance annotation — 6–8 weeks</li>
+          <li>Phase B: threat model output + MCP server — Q1 2027</li>
+          <li>Phase C: Defender for Cloud + agentic remediation — Q2–Q3 2027</li>
+          <li>Establish PCI vs non-PCI golden profile security tiers</li>
+          <li>Embed YAMLess in onboarding pipeline for all new microservices</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">YAMLess — Secure by Design · Corporate InfoSec Presentation · 10 / 10</div>
+</div>
+
+<!-- ── CLOSING ── -->
+<div class="slide slide-closing">
+  <div class="accent-bar"></div>
+  <div class="quote">
+    Security policy is centrally governed,<br>automatically applied,<br>and AI cannot override it.
+  </div>
+  <div class="sub">That is the core value proposition for Secure by Design.</div>
+  <div class="link">github.com/zafar-ahmed-kr/YAMLess</div>
+  <div class="bottom">Questions &amp; Discussion</div>
+</div>
+
+</body>
+</html>
