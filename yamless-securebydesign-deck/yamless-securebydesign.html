@@ -139,8 +139,16 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#1a1a2e;color:#1a1a1
 .slide-closing .bottom{position:absolute;bottom:0;left:0;right:0;background:#07112A;padding:12px;font-size:14px;color:var(--teal);text-align:center}
 
 @media print{
-  html,body{background:var(--navy)}
-  .slide{page-break-after:always;break-after:page}
+  @page{size:A4 landscape;margin:0}
+  /* A4 landscape = 297mm × 210mm ≈ 1122px × 794px at 96dpi.
+     Scale 1333px slides to 1122px: factor = 1122/1333 = 0.8417 */
+  html,body{width:1333px;background:var(--navy)}
+  .slide{
+    page-break-after:always;break-after:page;
+    transform:scale(0.8417);transform-origin:top left;
+    margin-bottom:-124px; /* reclaim space lost to scale: 750*(1-0.8417)=119px */
+    overflow:visible;
+  }
   .slide:last-child{page-break-after:auto;break-after:auto}
 }
 </style>
