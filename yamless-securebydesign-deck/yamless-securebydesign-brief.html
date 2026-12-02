@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>YAMLess — Secure by Design Brief</title>
+<style>
+@page { size: A4; margin: 18mm 20mm 18mm 20mm; }
+*{ box-sizing: border-box; margin: 0; padding: 0; }
+body{
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 11pt;
+  line-height: 1.55;
+  color: #1a1a1a;
+}
+
+/* ── Header band ── */
+.doc-header{
+  background: #0D1B3E;
+  color: #fff;
+  padding: 20px 24px 16px;
+  border-left: 6px solid #009688;
+  margin-bottom: 22px;
+}
+.doc-header h1{ font-size: 22pt; font-weight: 800; line-height: 1.1; }
+.doc-header .sub{ font-size: 11pt; color: #A8C4E2; margin-top: 6px; }
+.doc-header .meta{ font-size: 9pt; color: #668899; margin-top: 10px; }
+
+/* ── Section headings ── */
+h2{
+  font-size: 13pt; font-weight: 700;
+  color: #005FA3;
+  border-bottom: 2px solid #CCD6E8;
+  padding-bottom: 4px;
+  margin: 22px 0 10px;
+}
+h3{
+  font-size: 11pt; font-weight: 700;
+  color: #0D1B3E;
+  margin: 14px 0 6px;
+}
+
+/* ── Callout box ── */
+.callout{
+  background: #0D1B3E;
+  color: #fff;
+  border-left: 5px solid #009688;
+  border-radius: 3px;
+  padding: 14px 18px;
+  margin: 14px 0;
+  font-size: 11pt;
+  line-height: 1.6;
+}
+.callout strong{ color: #009688; }
+
+/* ── Tables ── */
+table{
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10pt;
+  margin: 12px 0;
+}
+thead th{
+  background: #0D1B3E;
+  color: #fff;
+  padding: 7px 11px;
+  text-align: left;
+}
+tbody td{
+  padding: 7px 11px;
+  border-bottom: 1px solid #CCD6E8;
+  vertical-align: top;
+}
+tbody tr:nth-child(even) td{ background: #F4F6F9; }
+tbody td:first-child{ font-weight: 600; color: #005FA3; white-space: nowrap; }
+
+/* ── Lists ── */
+ul{ padding-left: 18px; margin: 6px 0; }
+li{ margin: 4px 0; }
+ol{ padding-left: 20px; margin: 6px 0; }
+ol li{ margin: 6px 0; }
+
+/* ── Gap boxes ── */
+.gap-block{
+  border-left: 4px solid #C62828;
+  background: #FFF5F5;
+  padding: 10px 14px;
+  margin: 8px 0;
+  border-radius: 0 3px 3px 0;
+}
+.gap-block .gap-title{ font-weight: 700; color: #C62828; margin-bottom: 4px; }
+
+/* ── Phase badge ── */
+.phase{ display: inline-block; background: #005FA3; color: #fff;
+        border-radius: 3px; padding: 1px 8px; font-size: 9pt;
+        font-weight: 700; margin-right: 6px; }
+.phase-a{ background: #005FA3; }
+.phase-b{ background: #009688; }
+.phase-c{ background: #2E7D32; }
+
+/* ── Summary box ── */
+.summary{
+  background: #F4F6F9;
+  border: 1px solid #CCD6E8;
+  border-radius: 4px;
+  padding: 16px 18px;
+  margin: 14px 0;
+  font-size: 11pt;
+  line-height: 1.65;
+}
+
+/* ── Footer ── */
+.doc-footer{
+  margin-top: 28px;
+  border-top: 1px solid #CCD6E8;
+  padding-top: 8px;
+  font-size: 8.5pt;
+  color: #888;
+  text-align: center;
+}
+
+p{ margin: 7px 0; }
+code{ background: #EEF2F7; padding: 1px 5px; border-radius: 3px; font-size: 10pt; font-family: monospace; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>YAMLess — Secure by Design</h1>
+  <div class="sub">Positioning Brief for Corporate Information Security &amp; Secure by Design Working Group</div>
+  <div class="meta">November 2026 &nbsp;·&nbsp; Prepared for InfoSec presentation</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2>What YAMLess Already Does That Security Cares About</h2>
+
+<div class="callout">
+  <strong>The critical architectural point to lead with:</strong><br>
+  The LLM touches exactly one stage of the pipeline — the Gap Filler (Stage 4). It cannot write, modify, or override
+  Terraform modules, checkov policies, or golden profiles. Security posture is enforced by static, version-controlled
+  code that no AI output can mutate.
+</div>
+
+<p>That is a genuinely defensible position that most "AI-generated infrastructure" tools cannot make. Lead with it.</p>
+
+<p><strong>Current security-relevant outputs:</strong></p>
+
+<table>
+  <thead>
+    <tr><th style="width:28%">Capability</th><th>How YAMLess delivers it</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Zero-trust workload identity</td>
+      <td>Generates UAMI + K8s service account with Workload Identity annotation — no service principal secrets</td>
+    </tr>
+    <tr>
+      <td>Secret exfiltration prevention</td>
+      <td>Routes all detected secrets through Key Vault + CSI Secret Provider Class — no env-var secrets in manifests</td>
+    </tr>
+    <tr>
+      <td>Network micro-segmentation</td>
+      <td>Emits K8s <code>NetworkPolicy</code> per workload</td>
+    </tr>
+    <tr>
+      <td>Policy-as-code enforcement</td>
+      <td>Stage 7 runs <code>checkov</code> before any output is considered valid</td>
+    </tr>
+    <tr>
+      <td>Security governance layer</td>
+      <td><code>governance.tf</code> and golden profiles enforce sizing tiers, encryption-at-rest, TLS centrally</td>
+    </tr>
+    <tr>
+      <td>Migration risk awareness</td>
+      <td>Flags protocol-level security gaps (AMQP 0-9-1/1.0, auth protocol differences) before deployment</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  <strong>The pitch for this audience:</strong> YAMLess shifts security controls left of the developer. A Java developer
+  who has never read an AKS security baseline still gets Workload Identity, Key Vault integration, and NetworkPolicy —
+  because those are <em>outputs of the tool</em>, not decisions the developer makes.
+</p>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2>How to Frame It for Each of Their Four Areas</h2>
+
+<h3>1. Secure Design</h3>
+<p>
+  YAMLess enforces a <strong>secure reference architecture by default</strong>. The developer never chooses whether to use
+  Workload Identity over a service principal, or whether to mount secrets from Key Vault — those decisions are made in the
+  golden profiles and enforced by the renderer. The developer cannot opt out without forking the tool.
+</p>
+<p>
+  Contrast with the alternative: a developer hand-writing Terraform who may not know that
+  <code>azurerm_kubernetes_cluster</code> without <code>oidc_issuer_enabled = true</code> disables Workload Identity entirely.
+</p>
+
+<h3>2. DevSecOps</h3>
+<p>
+  The pipeline integrates checkov (Stage 7) as a hard gate — the <code>yamless generate</code> command fails if checkov
+  finds a policy violation. That is shift-left security: the security gate runs at generation time, before any
+  <code>terraform plan</code>, before any CI/CD, before any code review.
+</p>
+<p>
+  The MCP server (issue #42 on the roadmap) is the DevSecOps multiplier — it brings this gate into the IDE. A developer
+  gets a security-validated infrastructure draft without leaving their editor.
+</p>
+
+<h3>3. Policy-Driven Development and Governance</h3>
+<p>Golden profiles are the policy layer. <code>golden-profiles/&lt;resource&gt;.json</code> defines:</p>
+<ul>
+  <li>Allowed SKUs per environment (C1 for dev, P1 for prod on Redis)</li>
+  <li>Minimum replica counts</li>
+  <li>Required security features</li>
+</ul>
+<p>
+  Today these are cost and sizing policies. The gap is that they are not yet mapped to a compliance framework. That is an
+  enhancement — but the scaffolding is already there.
+</p>
+
+<h3>4. Agentic Security Automation</h3>
+<p>
+  This is the least mature area today and the most honest thing to say is: <strong>the foundation is right, the agentic
+  loop is not built yet.</strong>
+</p>
+<ul>
+  <li><strong>What exists:</strong> a pipeline that reads a repo and produces validated IaC.</li>
+  <li><strong>What is missing:</strong> a feedback loop that reads the deployed state, compares it to the YAMLess baseline, and raises or remediates drift.</li>
+</ul>
+<p>
+  The MCP server (#42) is the first step. Once YAMLess can be called from an agent (Claude Code, Cursor, a custom
+  security agent), the loop becomes possible:
+  <code>analyze_repo → generate_infra → deploy → query Defender for Cloud → compare to YAMLess baseline → open remediation PR</code>.
+</p>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2>Honest Assessment: What's Missing for This Audience</h2>
+
+<p>Five gaps to be candid about:</p>
+
+<div class="gap-block">
+  <div class="gap-title">1. No dependency vulnerability scanning</div>
+  YAMLess reads <code>pom.xml</code> to infer dependencies but does not run <code>grype</code> or <code>trivy</code>
+  against them. A repo with a known CVE in a declared dependency passes through with no warning. For a Secure-by-Design
+  audience this is a significant omission.
+</div>
+
+<div class="gap-block">
+  <div class="gap-title">2. No threat model output</div>
+  Given that YAMLess knows the full application topology (ingress, storage, queue, cache, secrets, network policy), it has
+  everything needed to auto-generate a STRIDE threat model for the Azure deployment. This doesn't exist today. For the
+  Security Architecture audience this would be the killer feature.
+</div>
+
+<div class="gap-block">
+  <div class="gap-title">3. No compliance control mapping</div>
+  The generated IaC is not annotated with PCI-DSS / SOC2 / NIST 800-53 control mappings. A security team reviewing a
+  YAMLess-generated workspace has no way to quickly verify which controls are met. <code>governance.tf</code> exists but
+  is not linked to a control catalog.
+</div>
+
+<div class="gap-block">
+  <div class="gap-title">4. No secret scanning</div>
+  YAMLess detects secret <em>names</em> from Dockerfile <code>ENV</code> and Kubernetes secret references, but does not
+  scan source code for hardcoded credentials. That is a separate concern (truffleHog / gitleaks territory) but the
+  security audience will ask.
+</div>
+
+<div class="gap-block">
+  <div class="gap-title">5. No agentic remediation loop</div>
+  The pipeline is one-directional today (repo → IaC). There is no mechanism to query deployed infrastructure state,
+  detect drift from the YAMLess baseline, and auto-remediate.
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2>Recommended Enhancements to Pitch</h2>
+
+<p>Frame these as a phased roadmap extension specifically for the security group:</p>
+
+<table>
+  <thead>
+    <tr><th style="width:10%">Phase</th><th style="width:60%">Enhancement</th><th>What it delivers</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="phase phase-a">A</span></td>
+      <td>Vulnerability signal integrator — run <code>grype</code> during Stage 1 and surface CVEs in the profile + report</td>
+      <td>Shift-left dependency risk visibility</td>
+    </tr>
+    <tr>
+      <td><span class="phase phase-a">A</span></td>
+      <td>Compliance mapper — annotate generated Terraform resources with PCI-DSS / NIST control IDs from a golden mapping table</td>
+      <td>Audit evidence at generation time</td>
+    </tr>
+    <tr>
+      <td><span class="phase phase-b">B</span></td>
+      <td>Threat model generator — from the detected profile, emit a STRIDE threat model and data flow diagram as part of report output</td>
+      <td>Secure Architecture Design artifact</td>
+    </tr>
+    <tr>
+      <td><span class="phase phase-b">B</span></td>
+      <td>Security tier golden profiles — extend golden profiles to define PCI-scoped vs non-PCI network zones, audit logging requirements, encryption key rotation policies</td>
+      <td>Policy-driven governance</td>
+    </tr>
+    <tr>
+      <td><span class="phase phase-c">C</span></td>
+      <td>Agentic remediation loop — MCP server + Defender for Cloud integration to detect drift and open remediation PRs</td>
+      <td>Full DevSecOps automation</td>
+    </tr>
+  </tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2>One-Slide Summary</h2>
+
+<div class="summary">
+  <p>
+    YAMLess generates a security-validated Azure infrastructure workspace directly from an existing code repository —
+    no configuration, no IaC expertise required from the developer.
+  </p>
+  <p>
+    Security controls (Workload Identity, Key Vault integration, Network Policy, checkov enforcement) are
+    <strong>outputs of the tool, not decisions the developer makes</strong>. The LLM is scoped to gap-filling detected
+    profile fields; it cannot modify or bypass the security modules or policy gates.
+  </p>
+  <p>
+    Current gaps for a full DevSecOps program: dependency CVE scanning, compliance control mapping, automated threat
+    modeling, and an agentic drift-remediation loop. These are tractable enhancements to an architecture that is already
+    built correctly.
+  </p>
+</div>
+
+<div class="callout" style="margin-top:16px">
+  The core argument is not "AI generates your security" — it is <strong>"security policy is centrally governed,
+  automatically applied, and AI cannot override it."</strong> That is the message this audience will respond to.
+</div>
+
+<div class="doc-footer">
+  YAMLess — github.com/zafar-ahmed-kr/YAMLess &nbsp;·&nbsp; Corporate InfoSec &amp; Secure by Design Working Group &nbsp;·&nbsp; November 2026
+</div>
+
+</body>
+</html>
