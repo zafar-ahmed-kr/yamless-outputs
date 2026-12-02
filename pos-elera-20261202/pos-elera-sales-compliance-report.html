@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>YAMLess — pos-elera-sales-compliance</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">YAMLess — pos-elera-sales-compliance</h1>
+</header>
+<h1 id="yamless-run-report-pos-elera-sales-compliance">YAMLess Run
+Report — pos-elera-sales-compliance</h1>
+<p><strong>Date:</strong> 2026-12-02<br />
+<strong>Repo:</strong> krogertechnology/pos-elera-sales-compliance<br />
+<strong>Target:</strong> <code>aks</code><br />
+<strong>YAMLess pipeline:</strong> 7-stage (Static Analyzer → Runtime
+Enricher → Migration Risk Evaluator → LLM Gap-Filler → Golden Profile
+Resolver → Terraform Renderer → Validator)<br />
+<strong>Output:</strong>
+<code>outputs/pos-elera-20261202/infra/</code></p>
+<hr />
+<h2 id="run-output">Run Output</h2>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terraform files</td>
+<td>38</td>
+</tr>
+<tr>
+<td>Kubernetes manifests</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Secrets catalogued</td>
+<td>39</td>
+</tr>
+<tr>
+<td>Migration warnings</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="app-profile">App Profile</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runtime</td>
+<td>Java 25</td>
+</tr>
+<tr>
+<td>Shape</td>
+<td><code>http-service</code></td>
+</tr>
+<tr>
+<td>Port</td>
+<td>8080</td>
+</tr>
+<tr>
+<td>Health check</td>
+<td><code>/actuator/health</code></td>
+</tr>
+<tr>
+<td>Memory limit</td>
+<td>1152Mi</td>
+</tr>
+<tr>
+<td>Memory request</td>
+<td>256Mi</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>MongoDB</td>
+</tr>
+<tr>
+<td>Cache</td>
+<td>Redis</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>Yes (RabbitMQ → Service Bus)</td>
+</tr>
+<tr>
+<td>Kafka</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Spring Cloud Config</td>
+<td>Detected</td>
+</tr>
+<tr>
+<td>Workers</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="cost-estimate">Cost Estimate</h2>
+<table>
+<thead>
+<tr>
+<th>Environment</th>
+<th>Monthly (low)</th>
+<th>Monthly (high)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dev</td>
+<td>$170</td>
+<td>$245</td>
+</tr>
+<tr>
+<td>Staging</td>
+<td>$392</td>
+<td>$542</td>
+</tr>
+<tr>
+<td><strong>Production</strong></td>
+<td><strong>$1,217</strong></td>
+<td><strong>$1,867</strong></td>
+</tr>
+<tr>
+<td><strong>Annual (prod)</strong></td>
+<td><strong>$14,604</strong></td>
+<td><strong>$22,404</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="production-breakdown">Production breakdown</h3>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Low</th>
+<th>High</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AKS Cluster</td>
+<td>$600</td>
+<td>$600</td>
+<td></td>
+</tr>
+<tr>
+<td>Key Vault</td>
+<td>$15</td>
+<td>$15</td>
+<td></td>
+</tr>
+<tr>
+<td>Cosmos DB (MongoDB)</td>
+<td>$200</td>
+<td>$800</td>
+<td>serverless/autoscale</td>
+</tr>
+<tr>
+<td>Redis Cache</td>
+<td>$370</td>
+<td>$370</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>Service Bus</td>
+<td>$32</td>
+<td>$82</td>
+<td>Standard</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>The $600 AKS cluster cost is not incremental for Kroger’s existing
+shared cluster. Actual incremental production cost:
+<strong>$617–$1,267/mo</strong>.</p>
+</blockquote>
+<hr />
+<h2 id="migration-warnings">Migration Warnings</h2>
+<h3 id="rabbitmq-azure-service-bus-amqp-protocol-gap">1. RabbitMQ →
+Azure Service Bus: AMQP protocol gap</h3>
+<p>AMQP 0-9-1 vs AMQP 1.0. The app uses
+<code>amq.rabbitmq.reply-to</code> (direct reply-to /
+<code>RabbitTemplate.convertSendAndReceive</code>). This pattern is not
+supported on Service Bus. Apache Camel routes must be migrated to
+correlation-ID reply patterns before go-live.</p>
+<p><strong>Severity:</strong> Blocker<br />
+<strong>Files affected:</strong> <code>CamelConfiguration.java</code>,
+<code>RabbitMqMessageBrokerConfiguration.java</code></p>
+<hr />
+<h3 id="mongodb-cosmos-db-for-mongodb-aggregation-pipeline-gaps">2.
+MongoDB → Cosmos DB for MongoDB: aggregation pipeline gaps</h3>
+<p>Cosmos DB for MongoDB does not fully support
+<code>$graphLookup</code>, <code>$facet</code>, and some
+<code>$text</code> operators. All aggregation queries must be validated
+against Cosmos DB before go-live.</p>
+<p><strong>Severity:</strong> High — validate before cutover<br />
+<strong>Action:</strong> Run the integration test suite against a Cosmos
+DB endpoint</p>
+<hr />
+<h3 id="spring-cloud-config-no-native-azure-equivalent">3. Spring Cloud
+Config: no native Azure equivalent</h3>
+<p><code>spring-cloud-starter-config</code> detected in
+<code>pom.xml</code>. <code>CLOUD_CONFIG_URL</code> is in the secret
+inventory. Azure has no native Spring Cloud Config Server equivalent —
+the config server (<code>pos-elera-cloud-config</code>) must be
+reachable at pod start or the app will fail to initialise non-optional
+configs.</p>
+<p><strong>Severity:</strong> High<br />
+<strong>Options:</strong> - Keep the config server running in the same
+AKS namespace (simplest) - Replace with Azure App Configuration + Spring
+Cloud Azure Config integration - Use an init container to verify config
+server availability before the main container starts</p>
+<hr />
+<h3 id="high-secret-count-39">4. High secret count (39)</h3>
+<p>39 env vars mapped to Key Vault. Several are configuration values,
+not secrets: - <code>SWAGGER_CONFIG_URL</code>, <code>SWAGGER_URL</code>
+— static paths - <code>AUTH_TIMEOUT_CONNECTION</code>,
+<code>AUTH_TIMEOUT_READ</code> — numeric timeouts -
+<code>PINGFED_DISCOVERY_URL</code>, <code>PING_AUTH_JWK_SET_URI</code> —
+public OIDC endpoints</p>
+<p><strong>Recommendation:</strong> Trim non-sensitive entries from the
+SecretProviderClass. Target ~25–28 genuine secrets.</p>
+<hr />
+<h2 id="what-changed-vs-previous-run-2026-11-10">What Changed vs
+Previous Run (2026-11-10)</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Area</th>
+<th>Previous</th>
+<th>This run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Health check path</td>
+<td><code>/health</code> (incorrect)</td>
+<td><code>/actuator/health</code> (correct)</td>
+</tr>
+<tr>
+<td>Memory limit</td>
+<td>Not detected (512Mi default)</td>
+<td>1152Mi (read from Helm values)</td>
+</tr>
+<tr>
+<td>Cosmos DB</td>
+<td>Not detected (generic MongoDB)</td>
+<td>Cosmos DB (MongoDB) with serverless/autoscale cost range</td>
+</tr>
+<tr>
+<td>Spring Cloud Config</td>
+<td>Not detected</td>
+<td>Detected — warning raised</td>
+</tr>
+<tr>
+<td>Migration warnings</td>
+<td>None generated</td>
+<td>4 warnings (RabbitMQ, MongoDB, Spring Cloud Config, secret
+count)</td>
+</tr>
+<tr>
+<td>Terraform files</td>
+<td>35</td>
+<td>38 (+3 from Cosmos DB module)</td>
+</tr>
+<tr>
+<td>Cost (prod monthly)</td>
+<td>$1,017–$1,067</td>
+<td>$1,217–$1,867 (Cosmos DB range added)</td>
+</tr>
+<tr>
+<td>Secret count</td>
+<td>42</td>
+<td>39 (Grafana + Swagger entries removed)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="remaining-gaps">Remaining Gaps</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JMX port 12345</td>
+<td>Not in K8s Service — Prometheus scraping will miss JVM metrics</td>
+</tr>
+<tr>
+<td>Min replicas</td>
+<td>Still 1 (governance P-05 violation fires) — set to 2 for
+production</td>
+</tr>
+<tr>
+<td>Terraform scope</td>
+<td>Full greenfield cluster generated; for Kroger’s existing AKS only
+<code>k8s/</code> manifests are actionable</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="generated-files">Generated Files</h2>
+<pre><code>outputs/pos-elera-20261202/infra/
+├── profile.json
+├── k8s/
+│   ├── deployment.yaml
+│   ├── hpa.yaml
+│   ├── ingress.yaml
+│   ├── namespace.yaml
+│   ├── network-policy.yaml
+│   ├── secret-provider-class.yaml
+│   ├── service-account.yaml
+│   └── service.yaml
+└── terraform/
+    ├── governance.tf
+    ├── main.tf
+    ├── modules/
+    │   ├── aks_cluster/
+    │   ├── aks_workload_identity/
+    │   ├── cosmos_db/
+    │   ├── keyvault/
+    │   ├── redis/
+    │   ├── servicebus/
+    │   └── vnet/
+    ├── outputs.tf
+    ├── providers.tf
+    ├── terraform.tfvars.example
+    └── variables.tf</code></pre>
+</body>
+</html>
