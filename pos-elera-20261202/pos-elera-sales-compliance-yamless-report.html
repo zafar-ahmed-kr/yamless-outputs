@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>YAMLess — pos-elera-sales-compliance</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.1/github-markdown.min.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">YAMLess — pos-elera-sales-compliance</h1>
+</header>
+<h1 id="yamless-generating-infrastructure-from-code">YAMLess: Generating
+Infrastructure from Code</h1>
+<h3 id="case-study-pos-elera-sales-compliance">Case Study —
+pos-elera-sales-compliance</h3>
+<hr />
+<h2 id="what-is-yamless">What is YAMLess?</h2>
+<p>YAMLess is an <strong>Infrastructure from Code (IFC)</strong> tool.
+Given a code repository, it produces a complete, policy-validated
+Terraform workspace — with no configuration files, no schema to fill in,
+and no IaC expertise required from the developer.</p>
+<p>The pipeline has seven stages:</p>
+<pre><code>Repo on disk
+    │
+    ▼
+┌──────────────────────────┐
+│  1. Static Analyzer      │  Reads Dockerfile, pom.xml, .env, Helm values,
+│                          │  Spring Boot YAML, source code refs.
+│                          │  Produces AppProfile with confidence scores.
+└───────────┬──────────────┘
+            │
+            ▼
+┌──────────────────────────┐
+│  2. Runtime Enricher     │  Language-specific metadata: Spring Cloud Config,
+│                          │  JMX port, management port (Java).
+└───────────┬──────────────┘
+            │
+            ▼
+┌──────────────────────────┐
+│  3. Migration Risk       │  Static (source_tech, target_cloud) lookup.
+│     Evaluator            │  AMQP gaps, aggregation limits, no-native-equiv.
+└───────────┬──────────────┘
+            │  fires when any field is low/medium confidence
+            ▼
+┌──────────────────────────┐
+│  4. LLM Gap-Filler       │  Claude reads relevant source files; fills gaps
+│                          │  via structured tool use — no free-form parsing.
+└───────────┬──────────────┘
+            │
+            ▼
+┌──────────────────────────┐
+│  5. Golden Resolver      │  Loads golden-profiles/&lt;resource&gt;.json — per-env
+│                          │  sizing standards and governance gates.
+└───────────┬──────────────┘
+            │
+            ▼
+┌──────────────────────────┐
+│  6. Renderer             │  Jinja2 root templates + static Terraform modules
+│                          │  → ready-to-apply workspace + K8s manifests.
+└───────────┬──────────────┘
+            │  optional
+            ▼
+┌──────────────────────────┐
+│  7. Validator            │  checkov policy-as-code. Security posture enforced
+│                          │  by static module files — LLM cannot affect it.
+└──────────────────────────┘</code></pre>
+<hr />
+<h2 id="run-metadata">Run Metadata</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Date</td>
+<td>2026-12-02</td>
+</tr>
+<tr>
+<td>Target</td>
+<td><code>aks</code></td>
+</tr>
+<tr>
+<td>Environment</td>
+<td><code>production</code></td>
+</tr>
+<tr>
+<td>Terraform files</td>
+<td>38</td>
+</tr>
+<tr>
+<td>Kubernetes manifests</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Secrets catalogued</td>
+<td>39</td>
+</tr>
+<tr>
+<td>Migration warnings</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="app-profile">App Profile</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Detected Value</th>
+<th>Confidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runtime</td>
+<td><code>java</code></td>
+<td>high</td>
+</tr>
+<tr>
+<td>Runtime version</td>
+<td><code>25</code></td>
+<td>high</td>
+</tr>
+<tr>
+<td>Shape</td>
+<td><code>http-service</code></td>
+<td>high</td>
+</tr>
+<tr>
+<td>Port</td>
+<td><code>not detected</code></td>
+<td>high</td>
+</tr>
+<tr>
+<td>Health check</td>
+<td><code>/actuator/health</code></td>
+<td>high</td>
+</tr>
+<tr>
+<td>Memory limit</td>
+<td><code>1152Mi</code></td>
+<td>high</td>
+</tr>
+<tr>
+<td>Memory request</td>
+<td><code>256Mi</code></td>
+<td>high</td>
+</tr>
+<tr>
+<td>Database</td>
+<td><code>mongodb</code></td>
+<td>high</td>
+</tr>
+<tr>
+<td>Cache (Redis)</td>
+<td><code>yes</code></td>
+<td>high</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td><code>yes (RabbitMQ → Service Bus)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kafka</td>
+<td><code>no</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td><code>no</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Spring Cloud Config</td>
+<td><code>yes</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Secrets detected</td>
+<td>39</td>
+<td>high</td>
+</tr>
+<tr>
+<td>Min replicas</td>
+<td>1</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Max replicas</td>
+<td>10</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Scale trigger</td>
+<td><code>http</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Ingress</td>
+<td>external: <code>true</code>, port <code>8080</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="output-generated">Output Generated</h2>
+<p><strong>38 .tf files, 8 K8s manifests written.</strong></p>
+<pre><code>infra/
+├── profile.json
+├── pos-elera-sales-compliance-yamless-report.md
+├── pos-elera-sales-compliance-yamless-report.html
+└── pos-elera-sales-compliance-yamless-report.pdf
+├── terraform/
+│   ├── governance.tf
+│   ├── main.tf
+│   ├── outputs.tf
+│   ├── providers.tf
+│   ├── variables.tf
+│   └── modules/├── aks_cluster/
+│   └── modules/├── aks_workload_identity/
+│   └── modules/├── cosmos/
+│   └── modules/├── event_hubs/
+│   └── modules/├── keyvault/
+│   └── modules/├── mysql/
+│   └── modules/├── postgres/
+│   └── modules/├── redis/
+│   └── modules/├── servicebus/
+│   └── modules/├── storage/
+│   └── modules/└── vnet/
+└── k8s/
+    ├── deployment.yaml
+    ├── hpa.yaml
+    ├── ingress.yaml
+    ├── namespace.yaml
+    ├── network-policy.yaml
+    ├── secret-provider-class.yaml
+    ├── service-account.yaml
+    ├── service.yaml</code></pre>
+<hr />
+<h2 id="cost-estimate">Cost Estimate</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Environment</th>
+<th>Monthly (low)</th>
+<th>Monthly (high)</th>
+<th>Annual (low)</th>
+<th>Annual (high)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dev</td>
+<td>$170</td>
+<td>$245</td>
+<td>$2,040</td>
+<td>$2,940</td>
+</tr>
+<tr>
+<td>Staging</td>
+<td>$392</td>
+<td>$542</td>
+<td>$4,704</td>
+<td>$6,504</td>
+</tr>
+<tr>
+<td><strong>Production</strong></td>
+<td><strong>$1,217</strong></td>
+<td><strong>$1,867</strong></td>
+<td><strong>$14,604</strong></td>
+<td><strong>$22,404</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="production-breakdown">Production Breakdown</h3>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Monthly (low)</th>
+<th>Monthly (high)</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AKS Cluster</td>
+<td>$600</td>
+<td>$600</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Key Vault</td>
+<td>$15</td>
+<td>$15</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Cosmos DB (MongoDB)</td>
+<td>$200</td>
+<td>$800</td>
+<td>serverless/autoscale</td>
+</tr>
+<tr>
+<td>Redis Cache</td>
+<td>$370</td>
+<td>$370</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>Service Bus</td>
+<td>$32</td>
+<td>$82</td>
+<td>Standard</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>$1,217</strong></td>
+<td><strong>$1,867</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>AKS cluster cost shown above assumes a dedicated cluster. For shared
+clusters the incremental cost excludes the cluster line item.</p>
+</blockquote>
+<hr />
+<h2 id="secrets-detected-39">Secrets Detected (39)</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Group</th>
+<th>Count</th>
+<th>Key examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ping Identity / OIDC</td>
+<td>18</td>
+<td><code>AUTHORIZATION_OAUTH2_REDIRECT_URI</code>,
+<code>AUTHORIZATION_PING_BASE_ENDPOINT</code>,
+<code>AUTHORIZATION_PING_PASSWORD</code>,
+<code>PINGFED_CLIENT_SECRET</code></td>
+</tr>
+<tr>
+<td>MongoDB</td>
+<td>2</td>
+<td><code>MONGODB_URI</code>, <code>SPRING_DATA_MONGODB_URI</code></td>
+</tr>
+<tr>
+<td>RabbitMQ / AMQP</td>
+<td>3</td>
+<td><code>AMQP_BROKER_PASSWORD</code>, <code>MQ_PASSWORD</code>,
+<code>SPRING_RABBITMQ_PASSWORD</code></td>
+</tr>
+<tr>
+<td>Redis</td>
+<td>2</td>
+<td><code>REDIS_HOST</code>, <code>REDIS_KEY</code></td>
+</tr>
+<tr>
+<td>Database (generic)</td>
+<td>1</td>
+<td><code>DB_URI</code></td>
+</tr>
+<tr>
+<td>Spring Cloud / Config</td>
+<td>1</td>
+<td><code>CLOUD_CONFIG_URL</code></td>
+</tr>
+<tr>
+<td>Kount fraud</td>
+<td>2</td>
+<td><code>KOUNT_API_KEY</code>, <code>KOUNT_BASE_URL</code></td>
+</tr>
+<tr>
+<td>ELERA POS</td>
+<td>3</td>
+<td><code>ELERA_BASE_URL</code>, <code>ELERA_REDIRECT_URI</code>,
+<code>ELERA_SERVICE_ACCOUNT_PASSWORD</code></td>
+</tr>
+<tr>
+<td>Compliance APIs</td>
+<td>2</td>
+<td><code>COMPLIANCE_BASE_URL</code>,
+<code>COM_KROGER_POS_COMPLIANCELOGGINGAPI_ENDPOINT</code></td>
+</tr>
+<tr>
+<td>External services</td>
+<td>2</td>
+<td><code>EXTERNAL_SERVICES_LOADER_CATALOG_BASE_URL</code>,
+<code>LOADER_CATALOG_BASE_URL</code></td>
+</tr>
+<tr>
+<td>Other</td>
+<td>3</td>
+<td><code>AUTH_TIMEOUT_CONNECTION</code>,
+<code>AUTH_TIMEOUT_READ</code>, <code>CIS_RSA_PUBLIC_KEY</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="migration-warnings">Migration Warnings</h2>
+<h3 id="high-secret-count-39-detected">1. High secret count (39)
+detected</h3>
+<p>High secret count (39) detected. Review whether all env vars need to
+be in Key Vault — consider grouping with a secrets manager pattern or
+filtering observability vars.</p>
+<h3 id="rabbitmq-azure-service-bus">2. RabbitMQ → Azure Service Bus</h3>
+<p>RabbitMQ → Azure Service Bus: AMQP 0-9-1 vs AMQP 1.0 protocol gap.
+Direct reply-to (amq.rabbitmq.reply-to /
+RabbitTemplate.convertSendAndReceive) is not supported on Service Bus —
+migrate to correlation-ID reply patterns before go-live.</p>
+<h3 id="mongodb-cosmos-db-for-mongodb">3. MongoDB → Cosmos DB for
+MongoDB</h3>
+<p>MongoDB → Cosmos DB for MongoDB: aggregation pipeline coverage is
+incomplete for some operators ($graphLookup, $facet, some $text
+features). Validate all aggregation queries against Cosmos DB before
+go-live.</p>
+<h3
+id="spring-cloud-config-detected-spring-cloud-starter-config-cloud_config_url">4.
+Spring Cloud Config detected (spring-cloud-starter-config /
+CLOUD_CONFIG_URL)</h3>
+<p>Spring Cloud Config detected (spring-cloud-starter-config /
+CLOUD_CONFIG_URL). Azure has no native equivalent — the config server
+must be reachable at pod start. Consider an init container or Azure App
+Configuration as a migration path.</p>
+<hr />
+<h2 id="remaining-gaps">Remaining Gaps</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Detail</th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Min replicas &lt; 2</td>
+<td>Currently 1 — governance P-05 violation</td>
+<td>Production availability risk; set <code>min_replicas: 2</code></td>
+</tr>
+<tr>
+<td>Spring Cloud Config — no Azure native equivalent</td>
+<td>Config server must be reachable at pod start or app will fail to
+init</td>
+<td>Pod crash-loop on startup if config server is unavailable</td>
+</tr>
+<tr>
+<td>MongoDB → Cosmos DB module</td>
+<td><code>database: mongodb</code> detected; no Cosmos DB for MongoDB
+Terraform module yet</td>
+<td>App will need manual wiring to a managed MongoDB store</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="summary">Summary</h2>
+<p>YAMLess analyzed <strong>pos-elera-sales-compliance</strong>
+(<code>java 25</code>, <code>http-service</code>) and produced
+<strong>38 Terraform files</strong> and <strong>8 Kubernetes
+manifests</strong> targeting <code>aks</code>. Detected backing
+services: mongodb, Redis, Service Bus. <strong>4 migration
+warning(s)</strong> raised — review and resolve before go-live.
+Estimated production cost: <strong>$1,217–$1,867/month</strong>
+($14,604–$22,404/year).</p>
+<hr />
+<p><em>Generated by <a
+href="https://github.com/zafar-ahmed-kr/YAMLess">YAMLess</a> ·
+2026-12-02</em></p>
+</body>
+</html>
